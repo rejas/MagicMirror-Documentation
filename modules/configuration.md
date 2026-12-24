@@ -7,6 +7,7 @@ see [configuration](/configuration/introduction) for more information.
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `module`          | The name of the module. This can also contain the subfolder. Valid examples include `clock`, `calendar` and `custommodules/mymodule`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `position`        | The location of the module in which the module will be loaded. The built in values are `top_bar`, `top_left`, `top_center`, `top_right`, `upper_third`, `middle_center`, `lower_third`, `bottom_left`, `bottom_center`, `bottom_right`, `bottom_bar`, `fullscreen_above`, and `fullscreen_below`. This field is optional but most modules require this field to set. (if not set, the module will not be shown, but will run the same) Check the documentation of the module for more information. Multiple modules with the same position will be ordered based on the order in the configuration file, top down.                                                                                                                                                                                        |
+| `grid`            | Places the module in an area of the grid instead of a `position`, see [Grid layout](#grid-layout). This field is optional and ignored when `position` is set.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 |                   | Note: <br><br>if your implementation of MagicMirror wishes to use custom position values, they need to be used in **index.html** , and in the format <br><br>class="region newpos-a newpos-b"<br> <br>MagicMirror will join the last two terms with an underscore to make a position value like <br><br>newpos-a_newpos-b<br><br>example: class="region top3 left" <br>the position will be "top3_left"<br><br>newpos_b is optional<br>class="region top3" would be valid and produce a position of "top3"<br><br>the new position values will be checked during MagicMirror startup and also in the configuration checker <br> node --run config:check <br><br> AND you have to have the appropriate css settings in custom.css for these new region values (top3 and left as used in the example above) |
 | `classes`         | One or more additional CSS classes which will be set on the module, as a string of space-separated values. This field is optional.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `header`          | To display a header text above the module, add the header property. This field is optional.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -110,3 +111,37 @@ in the middle, and exit from the right (`slideOutRight` animation)
   }
 },
 ```
+
+## Grid layout
+
+Instead of one of the fixed positions, a module can be placed in a free area of
+a grid. The grid covers the screen within the body margins (`--gap-body-*`) and
+has 12 rows and 12 columns, which you can change with the global options
+`gridRows` and `gridColumns`.
+
+The area is given as grid lines in the format
+`"rowStart / columnStart / rowEnd / columnEnd"`. Lines are counted from 1, so a
+grid with 12 columns has the column lines 1 to 13.
+
+```js
+let config = {
+	gridRows: 12,
+	gridColumns: 12,
+	modules: [
+		// rows 3 to 5, left half
+		{ module: "helloworld", grid: "3 / 1 / 6 / 7" },
+		// rows 3 to 5, right half
+		{ module: "helloworld", grid: "3 / 7 / 6 / 13", classes: "align-right" },
+	],
+};
+```
+
+- Modules with exactly the same area are stacked, and can be sorted with
+  `order`.
+- Content which does not fit into its area is cut off.
+- The grid is independent of the positions: different areas, or an area and a
+  position, can overlap.
+- A module with an invalid area is not shown, and a warning is logged.
+- If you use your own `index.html`, it needs a `<div class="grid-layout"></div>`
+  element.
+- Modules which adapt their layout to `position` may not do so in the grid.
